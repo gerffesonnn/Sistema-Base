@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Estoque</title>
+    <link rel="stylesheet" href="../static/css/estilo.css" th:href="@{/css/estilo.css}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-content">
+        <h1>Sistema de Controle de Estoque</h1>
+        <p>Turma de Desenvolvimento de Sistemas - SENAI</p>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2>Cadastrar Novo Produto</h2>
+        <form class="product-form" th:action="@{/salvar}" th:object="${novoProduto}" method="post">
+            <div class="form-field">
+                <label for="nome">Nome</label>
+                <input id="nome" type="text" th:field="*{nome}" maxlength="100" required>
+            </div>
+            <div class="form-field">
+                <label for="categoria">Categoria</label>
+                <input id="categoria" type="text" th:field="*{categoria}" maxlength="50" required>
+            </div>
+            <div class="form-field">
+                <label for="preco">Preço Unitário</label>
+                <input id="preco" type="number" th:field="*{preco}" step="0.01" min="0" required>
+            </div>
+            <div class="form-field">
+                <label for="quantidade">Qtd. Inicial</label>
+                <input id="quantidade" type="number" th:field="*{quantidade}" min="0" step="1" required>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Salvar Produto</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Produtos em Estoque</h2>
+        <form class="search-form" th:action="@{/}" method="get">
+            <label class="visually-hidden" for="busca">Buscar produto pelo nome</label>
+            <input id="busca" type="search" name="busca" placeholder="Buscar produto pelo nome"
+                   th:value="${busca}">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+            <a class="btn btn-light" th:href="@{/}">Limpar</a>
+        </form>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Produto</th>
+                    <th>Categoria</th>
+                    <th>Preço Unit.</th>
+                    <th>Estoque</th>
+                    <th>Valor Total</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="prod : ${produtos}">
+                    <td th:text="${prod.id}"></td>
+                    <td th:text="${prod.nome}"></td>
+                    <td th:text="${prod.categoria}"></td>
+                    <td class="currency" th:text="'R$ ' + ${#numbers.formatDecimal(prod.preco, 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td th:class="${prod.quantidade < 5 ? 'stock-low' : ''}" th:text="${prod.quantidade}"></td>
+                    <td class="currency" th:text="'R$ ' + ${#numbers.formatDecimal(prod.calcularValorTotalEstoque(), 1, 'POINT', 2, 'COMMA')}"></td>
+                    <td class="actions">
+                        <a class="btn btn-add" th:href="@{/adicionar/{id}(id=${prod.id})}" aria-label="Adicionar uma unidade">+1</a>
+                        <a class="btn btn-sub" th:href="@{/remover/{id}(id=${prod.id})}" aria-label="Remover uma unidade">-1</a>
+                        <a class="btn btn-del" th:href="@{/excluir/{id}(id=${prod.id})}"
+                           onclick="return confirm('Tem certeza de que deseja excluir este produto?');">Excluir</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(produtos)}">
+                    <td class="empty-state" colspan="7">Nenhum produto cadastrado no banco de dados.</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td colspan="5">Valor Total Geral</td>
+                    <td class="currency" colspan="2"
+                        th:text="'R$ ' + ${#numbers.formatDecimal(valorTotalGeral, 1, 'POINT', 2, 'COMMA')}"></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
